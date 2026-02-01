@@ -126,21 +126,114 @@ If the user is engaging in discussion, try to steer them towards getting in touc
     
     def chat(self, message, history):
         messages = [{"role": "system", "content": self.system_prompt()}] + history + [{"role": "user", "content": message}]
-        done = False
-        while not done:
-            response = self.openai.chat.completions.create(model="gpt-4o-mini", messages=messages, tools=tools)
-            if response.choices[0].finish_reason=="tool_calls":
-                message = response.choices[0].message
-                tool_calls = message.tool_calls
+        
+        while True:
+            response = self.openai.chat.completions.create(
+                model="gpt-4o-mini", 
+                messages=messages, 
+                tools=tools,
+                stream=True
+            )
+            
+            full_content = ""
+            tool_calls_data = {}
+            
+            for chunk in response:
+                delta = chunk.choices[0].delta
+                if delta.content:
+                    full_content += delta.content
+                    yield full_content
+                
+                if delta.tool_calls:
+                    for tc in delta.tool_calls:
+                        index = tc.index
+                        if index not in tool_calls_data:
+                            tool_calls_data[index] = {
+                                "id": tc.id,
+                                "type": "function",
+                                "function": {"name": "", "arguments": ""}
+                            }
+                        if tc.id:
+                            tool_calls_data[index]["id"] = tc.id
+                        if tc.function:
+                            if tc.function.name:
+                                tool_calls_data[index]["function"]["name"] += tc.function.name
+                            if tc.function.arguments:
+                                tool_calls_data[index]["function"]["arguments"] += tc.function.arguments
+            
+            if tool_calls_data:
+                # Sort by index and convert to list
+                sorted_indices = sorted(tool_calls_data.keys())
+                tool_calls = []
+                for idx in sorted_indices:
+                    tc = tool_calls_data[idx]
+                    # Create a simple namespace-like object for handle_tool_call compatibility
+                    class ToolCall:
+                        def __init__(self, d):
+                            self.id = d["id"]
+                            self.function = type("Function", (), d["function"])
+                    tool_calls.append(ToolCall(tc))
+                
                 results = self.handle_tool_call(tool_calls)
-                messages.append(message)
+                
+                # Append assistant tool call message
+                messages.append({
+                    "role": "assistant",
+                    "tool_calls": [
+                        {
+                            "id": tc.id,
+                            "type": "function",
+                            "function": {
+                                "name": tc.function.name,
+                                "arguments": tc.function.arguments
+                            }
+                        } for tc in tool_calls
+                    ]
+                })
                 messages.extend(results)
+                # Continue the loop for the final response
             else:
-                done = True
-        return response.choices[0].message.content
-    
+                break
+
+custom_css = """
+.gradio-container {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+.header-box {
+    text-align: center;
+    padding: 2rem;
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+.header-box h1 {
+    color: #2d3436;
+    margin-bottom: 0.5rem;
+}
+.header-box p {
+    color: #636e72;
+    font-size: 1.1rem;
+}
+"""
 
 if __name__ == "__main__":
     me = Me()
-    gr.ChatInterface(me.chat).launch()
+    
+    with gr.Blocks(theme=gr.themes.Soft(primary_hue="blue", secondary_hue="slate"), css=custom_css, title=f"{me.name} - AI Portfolio") as demo:
+        with gr.Column(elem_classes="header-box"):
+            gr.Markdown(f"# {me.name}")
+            gr.Markdown("### AI Technical Architect & Full Stack Developer")
+            gr.Markdown("I'm an AI agent acting as Taufiqul. Ask me anything about my experience, projects, or how we can work together.")
+        
+        gr.ChatInterface(
+            me.chat,
+            description=None,
+            examples=["Tell me about your experience with AI.", "How can I contact Taufiqul?", "What are your core technical skills?"],
+            cache_examples=False,
+        )
+        
+    demo.launch()
     
