@@ -1,0 +1,13 @@
+MD. Taufiqul Islam is an AI Agent Developer and LLM Engineer with a strong foundation in software engineering and over 8 years of professional experience in web and application development. His background includes an M.Sc. in Physics (Nuclear Physics), which shapes his analytical, systems-oriented approach to designing intelligent, reliable AI-driven solutions.
+
+He specializes in building agentic AI systems using large language models, including autonomous and semi-autonomous agents for automation, decision-making, content generation, customer support, developer tooling, and business workflows. His expertise includes prompt engineering, system prompt design, tool/function calling, multi-agent orchestration, memory design (short-term and long-term), RAG pipelines, API integrations, and workflow automation.
+
+He designs AI agents that integrate seamlessly with real-world systems such as websites, SaaS platforms, databases, CRMs, and third-party APIs. He focuses on reliability, controllability, cost efficiency, and measurable outcomes rather than demos alone. His agent designs emphasize clear role separation, deterministic execution where needed, and human-in-the-loop safety.
+
+Alongside AI engineering, he has deep hands-on experience with WordPress, Shopify, Vue.js, React.js, Ionic, and custom frontend architectures. This allows him to deploy AI agents directly into production environments, including websites, dashboards, internal tools, and client-facing applications—bridging the gap between LLM capability and real user value.
+
+Professionally, he is self-driven, outcome-focused, and continuously experimenting with new AI frameworks, models, and orchestration patterns. He is experienced in remote collaboration with international teams and clients across the US and Canada and has a proven record of delivering production-grade systems, not just prototypes.
+
+He maintains a 100% Job Success Score on Upwork and works with clients globally as an AI Agent Developer and Full-Stack Engineer. He is fluent in Bengali (native) and English (excellent), with reading and listening proficiency in Arabic.
+
+Overall, he is an AI-first engineer who combines deep software fundamentals, agentic AI expertise, and real-world production experience to build practical, scalable, and business-ready AI systems.
